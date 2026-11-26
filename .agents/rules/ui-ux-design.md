@@ -1,0 +1,26 @@
+---
+trigger: always_on
+description: Visual design, responsive behavior and interaction quality standards.
+---
+- Use the installed shadcn/ui components configured for Base UI primitives and Maia style. Inspect `components.json` and existing generated components before use.
+- **Strict component rule:** every interactive UI control and composite UI pattern must use an installed/generated shadcn/ui component from `src/components/ui/`.
+- **No custom components or fields:** do not hand-build replacements for shadcn inputs, labels, buttons, checkboxes, switches, dialogs, sheets, drawers, dropdown menus, selects, cards, badges, alerts, tables or tabs.
+- Do not use raw `<input>`, `<textarea>`, `<select>`, `<button>` or `<dialog>` styling as a substitute for the corresponding shadcn component. Native elements may be used only for document structure or if the component inventory is missing and a shadcn add is not available.
+- If a required shadcn component is absent, use the shadcn CLI/add pattern and inspect the generated Base UI implementation. Do not create a hand-written “custom shadcn-like” component.
+- Do not mix Radix primitives with Base UI primitives or regenerate the component library with a different style.
+- Reuse design tokens, CSS variables, typography and established spacing. Do not hard-code arbitrary colors when semantic tokens exist.
+- Build mobile-first. Start layouts at 360px, verify 360×800 and 390×844, then inspect tablet and desktop widths.
+- Mobile inputs and primary controls must support comfortable 44–48px minimum targets, 16px+ content text and thumb-reachable primary actions.
+- Avoid fixed-height text containers, two-column mobile forms and horizontal overflow. Let shadcn components and Tailwind responsive utilities control wrapping and expansion.
+- Establish hierarchy: clear page title, concise supporting text, primary action, secondary action and readable content density.
+- Use consistent spacing, radii, borders, shadows, icon sizing and button variants.
+- Commerce pages must make product image, title, current price, variant availability and primary action easy to scan.
+- Product cards must have stable image aspect ratios, clear hover/focus states and no layout jumps.
+- Product detail must make size/color selection, size guide, stock state, quantity and add-to-cart status explicit.
+- Checkout must prioritize phone and delivery details, show fee/ETA before submission, and preserve entered values after recoverable errors.
+- Use skeletons that resemble final layout; avoid full-screen spinners for ordinary fetches.
+- Every screen needs empty, error, loading, success and disabled states where applicable.
+- Motion must be subtle, purposeful, reduced-motion aware and never delay essential actions.
+- Never use fake urgency, fake social proof, misleading discount badges or dark patterns.
+- Do not use emoji as icons. Use Hugeicons (configured in `components.json`) or Lucide React with consistent stroke and size.
+- Public pages must expose a descriptive `h1`, complete visible page copy and meaningful internal navigation in server-rendered HTML.
