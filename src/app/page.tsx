@@ -1,3 +1,5 @@
 import { redirect } from "next/navigation";
 
-redirect("/home");
+export default function RootPage() {
+  redirect("/home");
+}

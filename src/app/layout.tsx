@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
+import type { ReactNode } from "react";
 import { Figtree, Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { cn } from "@/lib/utils";
-import { ThemeProvider } from "@/components/providers/theme-provider";
-import { QueryProvider } from "@/components/providers/query-provider";
+import { AppProvider } from "@/app/provider";
 
 const figtree = Figtree({ subsets: ["latin"], variable: "--font-sans" });
 
@@ -26,39 +26,21 @@ export const metadata: Metadata = {
     "Curated contemporary fashion and apparel storefront for Bangladesh.",
 };
 
-const THEME_INIT_SCRIPT = `
-(() => {
-  try {
-    const stored = window.localStorage.getItem("theme");
-    const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
-    const isDark = stored === "dark" || (stored !== "light" && prefersDark);
-    document.documentElement.classList.toggle("dark", isDark);
-    document.documentElement.style.colorScheme = isDark ? "dark" : "light";
-  } catch {}
-})();
-`;
-
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html
       lang="en"
       suppressHydrationWarning
       className={cn(
-        "h-full",
-        "antialiased",
+        "h-full antialiased",
         geistSans.variable,
         geistMono.variable,
         "font-sans",
         figtree.variable
       )}
     >
-      <head>
-        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
-      </head>
       <body className="flex min-h-full flex-col bg-background text-foreground">
-        <ThemeProvider>
-          <QueryProvider>{children}</QueryProvider>
-        </ThemeProvider>
+        <AppProvider>{children}</AppProvider>
       </body>
     </html>
   );
