@@ -1,69 +1,33 @@
 import { useMutation } from "@tanstack/react-query";
-import {
-  ApiRequestError,
-  extractApiError,
-  getApiBaseUrl,
-  isUserRecord,
-  type LoginRequest,
-  type LoginResponse,
-} from "@/lib/types/auth";
+import type { LoginRequest, LoginSessionResponse } from "@/lib/types/auth";
 
-function isLoginResponse(payload: unknown): payload is LoginResponse {
-  if (typeof payload !== "object" || payload === null) {
-    return false;
-  }
+export type LoginData = LoginRequest;
+export type LoginResponse = LoginSessionResponse;
 
-  const candidate = payload as Record<string, unknown>;
-  return (
-    typeof candidate.access_token === "string" &&
-    typeof candidate.refresh_token === "string" &&
-    typeof candidate.token_type === "string" &&
-    isUserRecord(candidate.user)
-  );
-}
-
-export async function loginUser(
-  loginCredentials: LoginRequest
-): Promise<LoginResponse> {
-  const endpointUrl = `${getApiBaseUrl()}/api/v1/users/login`;
-
-  const response = await fetch(endpointUrl, {
+const fetchLogin = async (formData: LoginData): Promise<LoginResponse> => {
+  const response = await fetch("/api/auth/login", {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
-      Accept: "application/json",
     },
     credentials: "include",
-    body: JSON.stringify(loginCredentials),
+    body: JSON.stringify(formData),
   });
 
-  let parsedPayload: unknown = null;
-  try {
-    parsedPayload = await response.json();
-  } catch {
-    parsedPayload = null;
-  }
+  const data = await response.json().catch(() => null);
 
   if (!response.ok) {
-    throw extractApiError(
-      parsedPayload,
-      response.status,
-      "Unable to sign in. Please check your email and password."
-    );
+    const errorMessage =
+      data?.message || "Login failed. Please check your credentials.";
+    throw new Error(errorMessage);
   }
 
-  if (!isLoginResponse(parsedPayload)) {
-    throw new ApiRequestError(
-      "Unexpected response from authentication service.",
-      response.status
-    );
-  }
+  return data as LoginResponse;
+};
 
-  return parsedPayload;
-}
-
-export function useLogin() {
-  return useMutation<LoginResponse, ApiRequestError, LoginRequest>({
-    mutationFn: loginUser,
+export const useLogin = () => {
+  return useMutation<LoginResponse, Error, LoginData>({
+    mutationKey: ["login"],
+    mutationFn: fetchLogin,
   });
-}
+};

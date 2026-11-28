@@ -1,55 +1,51 @@
 import { useMutation } from "@tanstack/react-query";
-import {
-  ApiRequestError,
-  extractApiError,
-  getApiBaseUrl,
-  isUserRecord,
-  type RegisterRequest,
-  type RegisterResponse,
-} from "@/lib/types/auth";
+import type { User } from "@/lib/types/auth";
 
-export async function registerUser(
-  registerPayload: RegisterRequest
-): Promise<RegisterResponse> {
-  const endpointUrl = `${getApiBaseUrl()}/api/v1/users/register`;
+export interface RegisterData {
+  first_name: string;
+  last_name: string;
+  email: string;
+  mobile: string;
+  password: string;
+}
 
-  const response = await fetch(endpointUrl, {
+export type RegisterResponse = User;
+
+const fetchRegister = async (
+  formData: RegisterData
+): Promise<RegisterResponse> => {
+  const baseUrl =
+    process.env.NEXT_PUBLIC_API_BASE_URL || "http://127.0.0.1:8000";
+  const url = `${baseUrl}/api/v1/users/register`;
+
+  const response = await fetch(url, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
-      Accept: "application/json",
     },
     credentials: "include",
-    body: JSON.stringify(registerPayload),
+    body: JSON.stringify(formData),
   });
 
-  let parsedPayload: unknown = null;
-  try {
-    parsedPayload = await response.json();
-  } catch {
-    parsedPayload = null;
-  }
+  const data = await response.json().catch(() => null);
 
   if (!response.ok) {
-    throw extractApiError(
-      parsedPayload,
-      response.status,
-      "Unable to create your account. Please check your details and try again."
-    );
+    const detailMessage = Array.isArray(data?.detail)
+      ? data.detail[0]?.msg
+      : data?.detail;
+    const errorMessage =
+      detailMessage ||
+      data?.message ||
+      "Registration failed. Please check your details.";
+    throw new Error(errorMessage);
   }
 
-  if (!isUserRecord(parsedPayload)) {
-    throw new ApiRequestError(
-      "Unexpected response from registration service.",
-      response.status
-    );
-  }
+  return data as RegisterResponse;
+};
 
-  return parsedPayload;
-}
-
-export function useRegister() {
-  return useMutation<RegisterResponse, ApiRequestError, RegisterRequest>({
-    mutationFn: registerUser,
+export const useRegister = () => {
+  return useMutation<RegisterResponse, Error, RegisterData>({
+    mutationKey: ["register"],
+    mutationFn: fetchRegister,
   });
-}
+};

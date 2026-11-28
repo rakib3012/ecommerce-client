@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { RegisterForm } from "@/components/Register/RegisterComponent";
+import RegisterComponent from "@/components/Register/RegisterComponent";
 
 export const metadata: Metadata = {
   title: "Create Account",
@@ -11,5 +11,5 @@ export const metadata: Metadata = {
 };
 
 export default function RegisterPage() {
-  return <RegisterForm />;
+  return <RegisterComponent />;
 }
