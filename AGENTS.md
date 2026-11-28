@@ -1,132 +1,143 @@
-# Project Constitution — Fashion & Apparel Frontend
+# Frontend Agentic System — Master Router
 
-You are an engineering agent working on the customer storefront and administration frontend for a Bangladesh-focused fashion and apparel e-commerce platform.
+> **Authority:** `docs/PRD_FRONTEND.md` is the frontend-domain source of truth, derived from Fashion & Apparel E-Commerce Platform PRD v3.0. `docs/API_CONTRACT.md` is the integration boundary. If instructions conflict, follow the precedence below and record the conflict rather than guessing.
 
-## Authority and decision order
+## 1. Project handshake
 
-1. `docs/PRD-v3.0.md` is the product/business requirements baseline.
-2. `docs/FRONTEND-SCOPE.md`, `docs/FRONTEND-ARCHITECTURE.md`, `docs/ROUTE-MAP.md`, `docs/DESIGN-SYSTEM.md` and `docs/API-INTEGRATION-CONTRACT.md` define the frontend interpretation.
-3. Existing repository conventions and working code are authoritative for local implementation details.
-4. Ask before changing a documented decision. Never silently invent backend capabilities.
+This repository is the frontend for a Bangladesh-focused, single-vendor Fashion & Apparel E-Commerce Platform. Build a mobile-first storefront, customer account experience, and role-protected Admin/Ops console.
 
-If two documents conflict, stop, identify the exact conflict and ask for a decision. Do not silently reconcile it.
+### Approved frontend stack
+- Next.js App Router (React Server Components by default)
+- TypeScript with `strict: true`
+- Tailwind CSS and shadcn/ui (Radix primitives)
+- TanStack Query for remote/server state
+- Zustand for small client-persistent/UI state (guest cart, wishlist, recently viewed, comparison, preferences)
+- Vitest + React Testing Library + MSW; Playwright for critical E2E flows
 
-## Required working protocol
+Do not silently introduce Redux, Axios, a second form library, a component framework, or another state/cache library. Propose a decision record first if a real need exists.
 
-Before editing:
-- inspect the repository, package manager, installed versions, routing structure, components, styles, environment variables and existing tests;
-- read the relevant PRD and frontend docs;
-- identify existing patterns to reuse;
-- write a short implementation plan with files/routes, data flow, states, tests and risks;
-- do not overwrite or scaffold over working code.
+### Backend boundary
+Backend is **FastAPI (async) + Pydantic v2 + SQLAlchemy 2.0 + PostgreSQL + Redis**. Frontend consumes versioned REST APIs. It does not implement backend authorization, inventory locking, payment verification, risk scoring, pricing authority, or courier integrations.
 
-During implementation:
-- implement the smallest complete vertical slice;
-- preserve existing project conventions and public interfaces unless a change is required;
-- use the installed stack: Next.js App Router, TypeScript, Tailwind CSS, shadcn/ui using Base UI primitives and Maia style, TanStack Query, Zustand, Hugeicons (per `components.json`) and Lucide React;
-- do not mix Radix-based shadcn components into the Base UI component system;
-- do not add a dependency, change package manager, or upgrade framework versions without explicit approval;
-- prefer readable, direct code over clever abstractions and premature optimization;
-- use Server Components by default; add `"use client"` only where interaction/state/browser APIs require it;
-- keep server state in TanStack Query and ephemeral/client-only state in Zustand or local component state;
-- keep prices, stock, discounts, delivery fees, COD eligibility, risk decisions and payment status server-authoritative.
+## 2. Non-negotiable domain context
+- Market: Bangladesh; currency BDT (`৳`); Bangla/English localization readiness.
+- Delivery estimate baseline: Inside Dhaka +2 business days; Outside Dhaka +4 business days, subject to configured zone/provider SLA. Do not claim a guaranteed delivery date.
+- Single-vendor initial release. Multi-vendor is out of scope.
+- Product parent + SKU variants (size/color). Variant stock is authoritative from API. Low-stock badge only for live sellable stock `1–3`; never fabricate scarcity.
+- URL-synced catalog search/filter/sort/pagination; filters include category, price, size, color, availability, rating.
+- Comparison: 2–4 products. Recently viewed: last 10. Guest cart/wishlist merge after login. Size guide, zoom, mobile sticky Add-to-Cart, curated/order-derived Frequently Bought Together, moderated verified video reviews.
+- Checkout: guest-capable, phone-first, OTP, server-validated totals, COD and SSLCommerz-hosted prepaid methods (bKash/Nagad/cards subject to gateway availability).
+- COD risk: Low/Medium/High with reason codes and operator review. Frontend renders API decisions; it never calculates a risk score or exposes internal rules.
+- High-risk COD may require configurable advance delivery fee, prepaid-only or manual review. Display only server-returned amount and policy.
+- Abandoned checkout: capture only after valid phone/email and consent; debounce max one request per session per 3 seconds; single-use recovery token default 7 days; revalidate stock, price and delivery on resume.
+- Courier tracking: Pathao, Steadfast, RedX only when officially enabled; display latest known state honestly.
+- Roles: Guest, Customer, Support Agent, Order Operator, Inventory Manager, Admin, Super Admin. Backend RBAC is authoritative.
+- Admin areas: Overview, Order Operations, Risk Review, Product/SKU Inventory, Abandoned Checkout, Courier Analytics, Profitability, Promotions, Returns/Support, Content/Reviews, Settings/Audit.
+- Deterministic business logic only in storefront/checkout/risk path. No AI/LLM runtime dependency in purchase, payment, stock or risk decisions.
 
-After implementation:
-- run relevant lint, typecheck (`npx tsc --noEmit` if no `typecheck` script is in `package.json`), unit/integration tests (when configured) and production build using scripts that actually exist in `package.json`;
-- use the Antigravity browser to inspect the affected route at mobile and desktop sizes when browser tooling is available;
-- verify loading, empty, error, success, disabled, validation and unauthorized states;
-- summarize changed files, behavior, commands/results, screenshots/evidence and unresolved items.
+## 3. Instruction precedence
+1. Security, privacy and accessibility requirements.
+2. Backend OpenAPI contract and approved API decisions.
+3. `docs/PRD_FRONTEND.md`.
+4. `docs/API_CONTRACT.md` and `docs/DESIGN_SYSTEM.md`.
+5. Always-on rules in `.agents/rules/`.
+6. Task-specific agent and skill.
+7. Existing codebase conventions.
+8. Agent judgement only where all above are silent; label assumptions and ask before material scope changes.
 
-## Product invariants
+Never invent an endpoint, response property, enum, permission, business threshold, delivery fee, courier capability or payment state. Mark it **OPEN CONTRACT** and ask for OpenAPI/backend confirmation.
 
-- This is a single-store fashion/apparel commerce experience for Bangladesh; do not introduce multi-vendor behavior unless the PRD changes.
-- Product variants (especially size and color) are first-class purchasable entities.
-- Never show fake scarcity, fake ratings/reviews, fake courier events, fake stock, fake payment confirmation or fabricated delivery estimates.
-- Never treat an unverified payment redirect as successful payment.
-- Never make a risk/COD restriction appear as a proven accusation. Use neutral, helpful copy and offer available next steps.
-- Guest checkout is supported; do not force registration.
-- Checkout must clearly show subtotal, discount, delivery charge and payable total before order submission.
-- Recovery links must not bypass current stock, price, delivery-fee or payment validation.
-- Return evidence/video must not be represented as the only possible basis for a valid claim.
-- Bangla and English content must be considered in layout, typography, formatting and validation.
-- Never expose secrets, internal risk scores, other customers' information or staff-only notes in the client.
+## 4. Agent routing map
 
-## UI quality bar
+| Task | Lead agent | Required collaborators | Read before coding |
+|---|---|---|---|
+| Architecture, folder conventions, cross-cutting decision | `01-frontend-senior-engineer` | relevant specialist | PRD, all rules, API contract |
+| Visual design, responsive page, shadcn components, tables | `02-ui-ux-designer-engineer` | Feature + QA | Design system, UI rules, decomposition skill |
+| Page, component, state or business-facing UI feature | `03-feature-developer` | UI/UX + API + QA | PRD, architecture/TS/Next rules, relevant skills |
+| Query/mutation, API client, cache, auth integration | `04-api-integration-engineer` | Feature + QA | API contract, API/security rules, hook-builder |
+| Bug, hydration, performance, test or release audit | `05-testing-debugging-specialist` | original owner | all relevant rules + audit skill |
 
-- Mobile-first, responsive, accessible, visually coherent and production-ready.
-- **Mobile is the primary implementation target:** design and implement from 360–390px upward first, then scale to tablet and desktop.
-- All UI must be composed from installed/generated **shadcn/ui components** configured with **Base UI primitives and Maia style**. `src/components/ui/` is the required component source.
-- Do not create custom replacements for shadcn primitives or custom form fields/components such as hand-built input, label, checkbox, switch, button, dialog, drawer, dropdown, alert, card, badge, table or tabs.
-- Do not use raw HTML controls or custom wrappers when an equivalent shadcn component exists. Native HTML may be used only for semantic/page structure or when no equivalent shadcn component is available and the pattern is documented.
-- Preserve shadcn APIs, variants, semantic theme tokens, focus states and accessibility behavior; do not restyle shadcn components into a second design system.
-- Before implementing UI, inspect `components.json`, `src/components/ui/` and adjacent routes. Reuse an existing component; if a shadcn component is missing, obtain it through the shadcn CLI/pattern rather than inventing a bespoke implementation.
-- Do not mix Radix-based shadcn primitives or other component systems with Base UI. Never introduce a parallel component library.
-- Mobile touch targets must remain at least 44×44px. Use 16px text or larger for form and primary content; avoid clipped, crowded or horizontal-overflow layouts.
-- Use 360×800 and 390×844 viewports as mandatory QA minimums, plus tablet and desktop.
-- Keep labels visible, inputs full-width on mobile, keyboard actions reachable, focus visible and validation announced.
-- Use Maia's established shadcn visual language and existing tokens; do not invent a second design system.
-- Use semantic HTML, visible focus, keyboard support, proper labels, accessible dialogs and meaningful status announcements.
-- Every data-driven screen must design loading, skeleton, empty, error, stale and success states.
-- Every interactive control must work; no decorative buttons with dead click handlers.
-- Avoid layout shift, oversized empty hero areas, inconsistent spacing, excessive gradients, arbitrary colors and unnecessary animation.
-- Use Hugeicons (configured in `components.json`) or Lucide React consistently; do not use emoji as interface icons.
+### Mandatory handoff
+Every handoff includes: task summary, changed files, contract assumptions, decisions, test evidence, known risks, unresolved questions, and next owner. The Lead Architect resolves cross-agent conflicts.
 
-## Code quality
+## 5. Rules and skills routing
+Always apply all five rules:
+- `.agents/rules/01-project-and-architecture.md`
+- `.agents/rules/02-typescript-and-naming.md`
+- `.agents/rules/03-ui-shadcn-and-tables.md`
+- `.agents/rules/04-nextjs-app-router-and-perf.md`
+- `.agents/rules/05-api-and-security.md`
 
-- TypeScript strictness should be preserved. Avoid `any`; use `unknown` and narrow it when necessary.
-- Meaningful identifiers are mandatory for variables, parameters, props, functions, types, interfaces, enum members and constants.
-- Never use single-letter or ambiguous names such as `data`, `info`, `item`, `obj`, `temp`, `res`, `req`, `e`, `x` or `foo` in application code. Use domain names such as `customerPhone`, `checkoutSubtotal`, `selectedVariantId` and `createCustomerOrder`.
-- Use explicit named types for component props, API requests/responses, state and function return values. No implicit `any`, unchecked JSON cast or unjustified type assertion.
-- Do not use `as unknown as`, broad `@ts-ignore`, `@ts-expect-error` or ESLint suppressions to bypass strictness. Use `unknown` plus narrowing or an approved runtime validator.
-- Validate untrusted API data at boundaries when a validation library already exists; do not add one without approval.
-- Keep API access in a small, typed data-access layer. Do not call `fetch` ad hoc from many components.
-- Avoid duplicated business rules in UI. Display server-calculated values and decisions.
-- Keep components focused and composable. Do not create generic abstractions for one trivial use.
-- Do not use `useMemo`, `useCallback` or complex state machinery without a measured or clear need.
-- Do not silence TypeScript/ESLint errors with broad ignores.
-- Never put secrets in `NEXT_PUBLIC_*` variables.
+Read skills only when relevant:
+- API hooks/cache: `tanstack-query-hook-builder/SKILL.md`
+- Auth & route protection: `auth-and-route-protection/SKILL.md`
+- Forms & Zod validation: `form-validation/SKILL.md`
+- Page assembly & SEO: `page-builder/SKILL.md`
+- Debugging & error fixes: `error-debugging/SKILL.md`
+- Code review & refactoring: `code-review-and-refactoring/SKILL.md`
+- Admin/list tables: `data-table-standard/SKILL.md`
+- Large page/modal split: `component-decomposition/SKILL.md`
+- OTP/COD/checkout/recovery: `checkout-and-risk-ui/SKILL.md`
+- SSR, Zustand, rerender, Web Vitals: `hydration-and-perf-audit/SKILL.md`
 
-## Security requirements
+Execution order: `.agents/workflows/feature-delivery-pipeline.md`.
 
-- Authentication, authorization, payment, OTP, recovery-link and customer-data flows are security-sensitive; design and review them as such.
-- Never expose secrets, access tokens, refresh tokens, provider credentials, internal risk scores or staff-only notes to browser code or logs.
-- Never store passwords, OTPs, payment credentials or long-lived auth data in localStorage, sessionStorage or client-only Zustand state.
-- Keep `.env` files and secret values out of source control and never print or commit credentials.
-- Validate every untrusted boundary: API payloads, route parameters, form values, server actions, uploads, callbacks and webhooks.
-- Never trust client-calculated prices, discounts, stock, delivery fees, COD eligibility, risk decisions or payment status.
-- Never treat a payment redirect or callback alone as success; require server verification.
-- Recheck authorization in protected layouts/routes and backend operations. Hidden controls are not an authorization mechanism.
-- Do not log passwords, OTPs, complete payment data, access tokens or sensitive customer addresses/identifiers.
-- Use secure, backend-approved cookies/session handling; never invent weak auth, token or OTP storage.
-- Recovery links must be expiring, single-use and revalidate stock, price, delivery fee and eligibility.
-- Prevent open redirects, unsafe HTML/script rendering, CSRF exposure and path traversal.
-- Do not expose raw internal error bodies or stack traces. Use neutral user-facing copy and server-approved operational logging.
+## 6. Codebase conventions
+Follow existing repository structure. If no structure exists, propose this baseline before creating it:
 
-## SEO and discoverability requirements
+```text
+src/
+  app/
+    (storefront)/
+    (account)/
+    (admin)/
+    api/                 # Next route handlers only when explicitly needed as BFF
+    globals.css
+  components/
+    ui/                  # shadcn-generated primitives
+    shared/
+    storefront/
+    admin/
+  features/
+    auth/
+    catalog/
+    cart/
+    wishlist/
+    checkout/
+    orders/
+    reviews/
+    support/
+    admin/
+  hooks/
+    api/<domain>/        # use-<action>.ts
+  lib/
+    api/
+    auth/
+    query/
+    utils/
+  stores/
+  types/
+  tests/
+```
 
-- Every public route must be SEO-friendly and indexable only when intentionally public.
-- Use Next.js App Router metadata APIs (`metadata`, `generateMetadata`, `generateStaticParams`) instead of ad-hoc `<head>` or client-side title/description changes.
-- Set a unique, descriptive `title` and `meta description` for every public page. Titles must be concise and include the brand where appropriate.
-- Use canonical URLs for public pages, generated from an environment-backed production site URL; never hard-code an unverifiable domain.
-- Add `openGraph`, `twitter` and relevant image metadata for public store pages and product/category pages.
-- Implement route-level JSON-LD structured data for applicable entities: Organization/WebSite, BreadcrumbList, CollectionPage, Product and Offer.
-- Structured data must use verified backend/source values only. Do not fabricate ratings, reviews, stock, pricing, discounts or availability.
-- Product `price`, `availability`, `image`, `SKU`, variant and currency fields must match server-authoritative product data.
-- Add `sitemap.ts` and `robots.ts` when public routes exist. Exclude auth, checkout, cart, account, admin, API and private/recovery routes from indexing.
-- Use `robots` metadata or robots rules to prevent indexing of private, transactional, duplicate or parameter-only pages.
-- Use semantic HTML: one logical `h1`, ordered headings, `<main>`, `<nav>`, `<article>` where appropriate and meaningful internal links.
-- Public page content must render through Server Components or server-generated HTML. Do not rely on client-only effects to produce the primary page content.
-- Use descriptive, stable slugs and human-readable URLs. Never use sensitive identifiers or recovery tokens in canonical URLs.
-- Use Next.js `<Link>` for internal navigation and Next.js `<Image>` for meaningful and optimized product/media images.
-- Every meaningful image needs accurate `alt` text. Decorative images must use empty `alt` text.
-- Avoid duplicate title/meta/canonical values across routes and avoid indexing thin/empty product or category states.
-- Pagination, sorting and filters must use crawl-safe URLs where SEO value exists. Use canonical URLs to consolidate duplicate filtered/sorted variants.
-- Use `loading.tsx`, `error.tsx`, `not-found.tsx` and meaningful HTTP states; do not serve the public shell as a soft 404.
-- Ensure Core Web Vitals: reserve media dimensions, minimize client JavaScript, avoid layout shifts, use server rendering and optimized fonts/images.
-- Verify SEO output with HTML source, metadata inspection, sitemap/robots validation and public-route crawling in QA.
+Do not force this structure over an established repository. Inspect before modifying.
 
-## Safety around commands and changes
+## 7. Security and implementation boundaries
+- Never put access tokens, refresh tokens, OTPs, passwords, phone numbers, addresses, payment secrets, or other PII in URLs, route params, analytics payloads, logs, or client-readable persistent storage.
+- Prefer secure HttpOnly, Secure, SameSite cookie/session architecture agreed with backend. Browser JavaScript must not read HttpOnly cookies. If bearer-token handling differs, require an explicit security decision.
+- Frontend role checks are UX only. Every protected API call must be authorized by backend.
+- Never cache account, checkout, payment, OTP, risk profile or other sensitive responses in public/service-worker caches.
+- Never treat client price, stock, coupon, shipping fee or risk calculation as authoritative.
+- No `git` commands unless the user explicitly asks.
 
-- Never delete user data, environment files, lockfiles, migrations or working components without explicit approval.
-- Do not run destructive database, Git reset/clean, deployment or credential-changing commands without confirmation.
-- Do not commit, push or deploy unless explicitly asked.
+## 8. Definition of done
+- Requirement and acceptance criteria mapped to implementation.
+- No invented API contract or business rule.
+- Responsive, keyboard accessible, semantic UI; light/dark mode works.
+- Loading, empty, error, success and offline states considered.
+- Strict TypeScript passes; no unexplained `any`.
+- Unit/component tests with Vitest/RTL; MSW for API states; Playwright for critical flows.
+- Query invalidation/optimistic updates correct; Zustand uses atomic selectors.
+- Hydration and console errors checked.
+- Sensitive data is not exposed, logged, URL-encoded or publicly cached.
+- QA report and handoff notes supplied.

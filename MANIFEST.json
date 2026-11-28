@@ -1,0 +1,28 @@
+{
+  "project": "Fashion & Apparel E-Commerce Platform",
+  "source": "PRD v3.0 (26 November 2026) + user-provided agentic setup prompt and visual/code references",
+  "files": [
+    ".agents/agents/01-frontend-senior-engineer.md",
+    ".agents/agents/02-ui-ux-designer-engineer.md",
+    ".agents/agents/03-feature-developer.md",
+    ".agents/agents/04-api-integration-engineer.md",
+    ".agents/agents/05-testing-debugging-specialist.md",
+    ".agents/rules/01-project-and-architecture.md",
+    ".agents/rules/02-typescript-and-naming.md",
+    ".agents/rules/03-ui-shadcn-and-tables.md",
+    ".agents/rules/04-nextjs-app-router-and-perf.md",
+    ".agents/rules/05-api-and-security.md",
+    ".agents/skills/checkout-and-risk-ui/SKILL.md",
+    ".agents/skills/component-decomposition/SKILL.md",
+    ".agents/skills/data-table-standard/SKILL.md",
+    ".agents/skills/hydration-and-perf-audit/SKILL.md",
+    ".agents/skills/tanstack-query-hook-builder/SKILL.md",
+    ".agents/workflows/feature-delivery-pipeline.md",
+    "AGENTS.md",
+    "README.md",
+    "docs/API_CONTRACT.md",
+    "docs/DESIGN_SYSTEM.md",
+    "docs/PRD_FRONTEND.md",
+    "src/app/globals.css"
+  ]
+}
