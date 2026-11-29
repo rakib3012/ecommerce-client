@@ -1,7 +1,9 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { getApiBaseUrl, type User } from "@/lib/types/auth";
-import { normalizeUserRole } from "@/lib/auth/permissions";
-import { SESSION_COOKIE_NAME } from "@/lib/auth/routes";
+import {
+  normalizeUserRole,
+  SESSION_COOKIE_NAME,
+} from "@/lib/auth/permissions";
 
 interface FastApiLoginResponse {
   access_token?: string;

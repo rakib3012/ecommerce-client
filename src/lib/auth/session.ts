@@ -1,13 +1,22 @@
 import "server-only";
 
 import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
+import { connection } from "next/server";
+import {
+  hasPermission,
+  hasRole,
+  normalizeUserRole,
+  sanitizeReturnTo,
+  SESSION_COOKIE_NAME,
+  type AppPermission,
+} from "@/lib/auth/permissions";
 import {
   getApiBaseUrl,
   type AuthenticatedUser,
   type User,
+  type UserRole,
 } from "@/lib/types/auth";
-import { normalizeUserRole } from "@/lib/auth/permissions";
-import { SESSION_COOKIE_NAME } from "@/lib/auth/routes";
 
 export async function getServerSessionToken(): Promise<string | null> {
   const cookieStore = await cookies();
@@ -16,6 +25,7 @@ export async function getServerSessionToken(): Promise<string | null> {
 }
 
 export async function getCurrentUser(): Promise<AuthenticatedUser | null> {
+  await connection();
   const sessionToken = await getServerSessionToken();
   if (!sessionToken) {
     return null;
@@ -66,4 +76,46 @@ export async function getCurrentUser(): Promise<AuthenticatedUser | null> {
   } catch {
     return null;
   }
+}
+
+export async function requireAuth(
+  returnTo?: string
+): Promise<AuthenticatedUser> {
+  const currentUser = await getCurrentUser();
+
+  if (!currentUser) {
+    const safeReturnTo = sanitizeReturnTo(returnTo);
+    const loginUrl = safeReturnTo
+      ? `/login?returnTo=${encodeURIComponent(safeReturnTo)}`
+      : "/login";
+    redirect(loginUrl);
+  }
+
+  return currentUser;
+}
+
+export async function requireRole(
+  allowedRoles: readonly UserRole[],
+  returnTo?: string
+): Promise<AuthenticatedUser> {
+  const currentUser = await requireAuth(returnTo);
+
+  if (!hasRole(currentUser.role, allowedRoles)) {
+    redirect("/access-denied");
+  }
+
+  return currentUser;
+}
+
+export async function requirePermission(
+  requiredPermission: AppPermission,
+  returnTo?: string
+): Promise<AuthenticatedUser> {
+  const currentUser = await requireAuth(returnTo);
+
+  if (!hasPermission(currentUser.role, requiredPermission)) {
+    redirect("/access-denied");
+  }
+
+  return currentUser;
 }

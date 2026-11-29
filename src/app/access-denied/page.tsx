@@ -30,16 +30,16 @@ export default function AccessDeniedPage() {
         </p>
         <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:justify-center">
           <Link
-            href="/home"
+            href="/"
             className="inline-flex min-h-11 items-center justify-center rounded-xl bg-primary px-5 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90"
           >
             Go to Home
           </Link>
           <Link
-            href="/user/dashboard"
+            href="/shop"
             className="inline-flex min-h-11 items-center justify-center rounded-xl border border-border bg-background px-5 text-sm font-semibold text-foreground transition-colors hover:bg-muted"
           >
-            My Dashboard
+            Browse Shop
           </Link>
         </div>
       </section>

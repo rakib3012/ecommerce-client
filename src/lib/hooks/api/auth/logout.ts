@@ -24,7 +24,7 @@ export const useLogout = () => {
     onSettled: () => {
       clearSession();
       queryClient.clear();
-      router.push("/home");
+      router.push("/");
       router.refresh();
     },
   });

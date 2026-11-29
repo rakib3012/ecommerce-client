@@ -12,7 +12,7 @@ export default function NotFoundPage() {
           The page you are looking for does not exist or has been moved.
         </p>
         <Link
-          href="/home"
+          href="/"
           className="inline-flex min-h-11 items-center justify-center rounded-4xl bg-primary px-6 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/85"
         >
           Back to home

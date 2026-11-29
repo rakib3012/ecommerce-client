@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth/session";
-import { SESSION_COOKIE_NAME } from "@/lib/auth/routes";
+import { SESSION_COOKIE_NAME } from "@/lib/auth/permissions";
 
 export async function GET() {
   const currentUser = await getCurrentUser();

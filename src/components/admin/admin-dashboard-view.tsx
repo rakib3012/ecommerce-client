@@ -12,29 +12,25 @@ const KPI_CARDS = [
     label: "Net Sales (30d)",
     value: "—",
     hint: "Awaiting analytics API",
-    toneClass:
-      "bg-emerald-50/90 border-emerald-200/80 dark:bg-emerald-950/35 dark:border-emerald-800/50",
+    toneClass: "bg-[var(--kpi-sage)] border-border/60",
   },
   {
     label: "Orders Placed",
     value: "—",
     hint: "Awaiting orders API",
-    toneClass:
-      "bg-rose-50/90 border-rose-200/80 dark:bg-rose-950/35 dark:border-rose-800/50",
+    toneClass: "bg-[var(--kpi-rose)] border-border/60",
   },
   {
     label: "COD Risk Queue",
     value: "—",
     hint: "Awaiting risk API",
-    toneClass:
-      "bg-amber-50/90 border-amber-200/80 dark:bg-amber-950/35 dark:border-amber-800/50",
+    toneClass: "bg-[var(--kpi-peach)] border-border/60",
   },
   {
     label: "Active Shipments",
     value: "—",
     hint: "Pathao · Steadfast · RedX",
-    toneClass:
-      "bg-indigo-50/90 border-indigo-200/80 dark:bg-indigo-950/35 dark:border-indigo-800/50",
+    toneClass: "bg-[var(--kpi-sky)] border-border/60",
   },
 ];
 

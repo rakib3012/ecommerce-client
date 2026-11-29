@@ -4,51 +4,60 @@ import * as React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
-  AlertTriangle,
-  BarChart3,
+  ChevronDown,
   ChevronRight,
   LayoutDashboard,
   LogOut,
   Package,
   PanelLeftClose,
   PanelLeftOpen,
-  Settings,
+  ShieldCheck,
   ShoppingBag,
   Store,
-  Truck,
+  UserCog,
   Users,
   X,
 } from "lucide-react";
 import { BrandLogo } from "@/components/shared/brand-logo";
 import { Button } from "@/components/ui/button";
+import { isSuperAdmin } from "@/lib/auth/permissions";
 import { useLogout } from "@/lib/hooks/api/auth/logout";
 import { useAuthStore } from "@/stores/auth-store";
 import { cn } from "@/lib/utils";
+
+interface SidebarSubItem {
+  label: string;
+  href: string;
+}
 
 interface SidebarNavItem {
   label: string;
   href: string;
   icon: React.ComponentType<{ className?: string }>;
+  children?: SidebarSubItem[];
 }
 
 const ADMIN_NAV_GROUPS: { title: string; items: SidebarNavItem[] }[] = [
   {
     title: "Workspace",
     items: [
-      { label: "Dashboard", href: "/admin/dashboard", icon: LayoutDashboard },
+      { label: "Dashboard", href: "/admin", icon: LayoutDashboard },
+      {
+        label: "Products",
+        href: "/admin/products",
+        icon: Package,
+        children: [
+          { label: "Product List", href: "/admin/products" },
+          { label: "Add Product", href: "/admin/products/new" },
+        ],
+      },
       { label: "Orders", href: "/admin/orders", icon: ShoppingBag },
-      { label: "Products", href: "/admin/products", icon: Package },
-      { label: "Customers", href: "/admin/customers", icon: Users },
+      { label: "Users", href: "/admin/users", icon: Users },
     ],
   },
   {
-    title: "Operations",
-    items: [
-      { label: "Risk Review", href: "/admin/risk", icon: AlertTriangle },
-      { label: "Courier & SLA", href: "/admin/shipments", icon: Truck },
-      { label: "Analytics", href: "/admin/analytics", icon: BarChart3 },
-      { label: "Settings", href: "/admin/settings", icon: Settings },
-    ],
+    title: "Account",
+    items: [{ label: "Profile", href: "/admin/profile", icon: UserCog }],
   },
 ];
 
@@ -68,6 +77,9 @@ export function AdminSidebar({
   const pathname = usePathname();
   const currentUser = useAuthStore((state) => state.currentUser);
   const logoutMutation = useLogout();
+  const [isProductsDropdownOpen, setIsProductsDropdownOpen] = React.useState(
+    () => pathname.startsWith("/admin/products")
+  );
 
   const renderSidebarBody = (collapsed: boolean) => (
     <div className="flex h-full flex-col justify-between bg-sidebar p-3 text-sidebar-foreground">
@@ -79,7 +91,7 @@ export function AdminSidebar({
           )}
         >
           {!collapsed ? (
-            <Link href="/home" className="group inline-flex items-center">
+            <Link href="/" className="group inline-flex items-center">
               <BrandLogo />
             </Link>
           ) : null}
@@ -123,9 +135,81 @@ export function AdminSidebar({
               <ul className="space-y-1">
                 {group.items.map((item) => {
                   const IconComponent = item.icon;
-                  const isActive =
-                    pathname === item.href ||
-                    pathname.startsWith(`${item.href}/`);
+                  const hasChildren = Boolean(
+                    item.children && item.children.length > 0
+                  );
+                  const isSectionActive =
+                    item.href === "/admin"
+                      ? pathname === "/admin"
+                      : pathname === item.href ||
+                        pathname.startsWith(`${item.href}/`);
+
+                  if (hasChildren && !collapsed) {
+                    return (
+                      <li key={item.href} className="space-y-1">
+                        <button
+                          type="button"
+                          aria-expanded={isProductsDropdownOpen}
+                          onClick={() =>
+                            setIsProductsDropdownOpen(
+                              (previousOpen) => !previousOpen
+                            )
+                          }
+                          className={cn(
+                            "flex min-h-10 w-full items-center justify-between rounded-xl px-3 text-sm font-medium transition-colors",
+                            isSectionActive
+                              ? "bg-card text-foreground shadow-xs ring-1 ring-border"
+                              : "text-muted-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+                          )}
+                        >
+                          <span className="flex items-center gap-2.5">
+                            <IconComponent
+                              className="size-4 shrink-0"
+                              aria-hidden="true"
+                            />
+                            <span>{item.label}</span>
+                          </span>
+                          <ChevronDown
+                            className={cn(
+                              "size-4 transition-transform duration-200",
+                              isProductsDropdownOpen && "rotate-180"
+                            )}
+                            aria-hidden="true"
+                          />
+                        </button>
+
+                        {isProductsDropdownOpen ? (
+                          <ul className="ml-5 space-y-1 border-l border-border/60 pl-3">
+                            {item.children?.map((subItem) => {
+                              const isSubActive =
+                                subItem.href === "/admin/products"
+                                  ? pathname === "/admin/products" ||
+                                    (pathname.startsWith("/admin/products/") &&
+                                      pathname !== "/admin/products/new")
+                                  : pathname === subItem.href;
+
+                              return (
+                                <li key={subItem.href}>
+                                  <Link
+                                    href={subItem.href}
+                                    onClick={onCloseMobile}
+                                    className={cn(
+                                      "flex min-h-9 items-center rounded-lg px-3 text-sm transition-colors",
+                                      isSubActive
+                                        ? "bg-card font-semibold text-foreground shadow-xs ring-1 ring-border/60"
+                                        : "text-muted-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+                                    )}
+                                  >
+                                    {subItem.label}
+                                  </Link>
+                                </li>
+                              );
+                            })}
+                          </ul>
+                        ) : null}
+                      </li>
+                    );
+                  }
 
                   return (
                     <li key={item.href}>
@@ -139,20 +223,23 @@ export function AdminSidebar({
                           collapsed
                             ? "justify-center px-2"
                             : "justify-between px-3",
-                          isActive
+                          isSectionActive
                             ? "bg-card text-foreground shadow-xs ring-1 ring-border"
                             : "text-muted-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
                         )}
                       >
                         <span className="flex items-center gap-2.5">
-                          <IconComponent className="size-4 shrink-0" aria-hidden="true" />
+                          <IconComponent
+                            className="size-4 shrink-0"
+                            aria-hidden="true"
+                          />
                           {!collapsed ? <span>{item.label}</span> : null}
                         </span>
                         {!collapsed ? (
                           <ChevronRight
                             className={cn(
                               "size-3.5 transition-opacity",
-                              isActive ? "opacity-70" : "opacity-0"
+                              isSectionActive ? "opacity-70" : "opacity-0"
                             )}
                             aria-hidden="true"
                           />
@@ -169,12 +256,12 @@ export function AdminSidebar({
 
       <div className="space-y-2.5 pt-4">
         <Link
-          href="/home"
+          href="/"
           onClick={onCloseMobile}
           title={collapsed ? "Back to Store" : undefined}
           aria-label={collapsed ? "Back to Store" : undefined}
           className={cn(
-            "flex min-h-10 items-center rounded-xl border border-border bg-primary text-xs font-semibold text-primary-foreground transition-opacity hover:opacity-90",
+            "flex min-h-10 items-center rounded-xl bg-accent text-xs font-semibold text-accent-foreground transition-opacity hover:opacity-90",
             collapsed ? "justify-center px-2" : "justify-center gap-2 px-3"
           )}
         >
@@ -188,13 +275,21 @@ export function AdminSidebar({
               {currentUser?.first_name?.[0]?.toUpperCase() ?? "A"}
             </div>
             <div className="min-w-0 flex-1">
-              <p className="truncate text-sm font-semibold text-card-foreground">
-                {currentUser
-                  ? `${currentUser.first_name} ${currentUser.last_name}`
-                  : "Admin Operator"}
-              </p>
+              <div className="flex items-center gap-1.5">
+                <p className="truncate text-sm font-semibold text-card-foreground">
+                  {currentUser
+                    ? `${currentUser.first_name} ${currentUser.last_name}`
+                    : "Admin"}
+                </p>
+                {currentUser && isSuperAdmin(currentUser.role) ? (
+                  <ShieldCheck
+                    className="size-3.5 shrink-0 text-primary"
+                    aria-label="Super Admin"
+                  />
+                ) : null}
+              </div>
               <p className="truncate text-xs text-muted-foreground">
-                {currentUser?.email ?? "admin@atelierdhaka.com"}
+                {currentUser?.role === "SUPER_ADMIN" ? "Super Admin" : "Admin"}
               </p>
             </div>
           </div>

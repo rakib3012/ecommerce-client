@@ -1,18 +1,20 @@
 ---
 name: page-builder
-description: >-
-  Assemble Next.js App Router pages using Server Components by default, metadata, Suspense boundaries, and existing layout/UI components.
+description: Builds Next.js App Router pages using native Route Group layouts, Server Components, Suspense skeletons, and modular sub-components.
 ---
 
-# Skill — Page Builder
+# Skill: Next.js App Router Page Builder
 
-## Workflow
-1. Check existing route groups (`(public)`, `(private)/admin`, `(private)/user`) before creating a route.
-2. Keep `page.tsx` as a **Server Component** with `export const metadata` (or `generateMetadata` for dynamic routes, `robots: { index: false, follow: false }` for private/auth pages).
-3. Reuse existing layout shells (`(public)/layout.tsx`, `AdminShell`, `UserShell`) — never duplicate `Navbar` or `Footer` in nested layouts.
-4. For interactive sections or forms, extract a `"use client"` component into `src/components/<Domain>/` and render it from `page.tsx`.
-5. Wrap any async `cookies()`, `searchParams`, or `requireAuth()`/`requireRole()` calls in `<Suspense>` when `cacheComponents: true` is enabled.
+## Mandatory Page Architecture
 
-## Rules
-- No raw `fetch` or business logic inside `page.tsx` UI JSX.
-- Mobile-first (`360px+`), accessible headings (single `h1`), and full light/dark mode support.
+1. **Use Native Route Group Layouts:**
+   - Storefront pages live under `src/app/(storefront)/` and automatically inherit `src/app/(storefront)/layout.tsx`.
+   - Admin pages live under `src/app/(admin)/` and automatically inherit `src/app/(admin)/layout.tsx`.
+   - Account pages live under `src/app/(account)/` and automatically inherit `src/app/(account)/layout.tsx`.
+   - NEVER import a Navbar, Footer, or Sidebar inside `page.tsx`.
+2. **Page Anatomy (`page.tsx`):**
+   - Keep `page.tsx` as a clean Server Component (< 150 lines).
+   - Export `metadata` or `generateMetadata`.
+   - Compose modular feature components from `src/components/<domain>/` wrapped in `<Suspense fallback={<Skeleton />}>`.
+3. **Companion Route Files:**
+   - Every major route group MUST include `loading.tsx` (matching shadcn skeleton layout) and `error.tsx` (clean retry boundary).

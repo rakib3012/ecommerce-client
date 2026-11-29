@@ -3,7 +3,7 @@ import {
   isProtectedRoute,
   sanitizeReturnTo,
   SESSION_COOKIE_NAME,
-} from "@/lib/auth/routes";
+} from "@/lib/auth/permissions";
 
 export function proxy(request: NextRequest) {
   const { pathname, search } = request.nextUrl;
@@ -30,5 +30,5 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/admin/:path*", "/user/:path*", "/dashboard/:path*"],
+  matcher: ["/admin/:path*"],
 };
